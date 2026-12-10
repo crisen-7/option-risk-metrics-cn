@@ -2,7 +2,7 @@
 
 用带时间戳的期权盘口，离线计算 **30 天隐含波动率、风险中性三阶矩偏度、25Δ 隐波偏度**。重点不只是得出三个数，而是记录每个数用到了哪些报价、何时应留空，以及结论能否复查。
 
-> A point-in-time Python pipeline from option quotes to minute-level volatility and skew. The public portfolio version runs entirely offline on synthetic quotes.
+> A point-in-time Python pipeline from option quotes to minute-level volatility and skew. The included test fixture runs offline; the figure below is derived from real market quotes.
 
 | 指标 | 衡量什么 | 计算口径 |
 |---|---|---|
@@ -11,6 +11,12 @@
 | 25Δ 偏度 | 两翼隐波相对平值隐波的差异 | `100 × [1 + (IV_put25 − IV_call25) / IV_ATM]`；两侧都必须有合格报价夹住目标 Delta |
 
 两种偏度输出都以 100 为参照，但**不是同一个指标**：三阶矩使用整个可用执行价区域；25Δ 聚焦波动率微笑的两个固定位置。
+
+## 实盘盘口示例：沪深300ETF
+
+![沪深300ETF期权的 VIX、三阶矩偏度与 25Δ 偏度日内走势](docs/figures/510300-intraday-20260918.png)
+
+2026-09-18，北京时间 09:31–11:30、13:01–14:57。由真实期权 Tick 计算，三项指标均覆盖 237 个监测分钟，未插值或平滑；浅蓝区为午休。
 
 ## 覆盖品种
 
@@ -41,6 +47,6 @@ python risk_metrics.py examples/synthetic_chain.csv --minute -o out/minute.csv -
 3. **分钟聚合**：每分钟在第 10、20、30、40、50、59 秒计算，单项至少 4 个有效截面才发布平均值；默认不补齐缺失分钟。
 4. **可审计**：发布值与当分钟实算值分开；保存失败原因、有效截面数、远期、K0、合成权重及 25Δ 的实际夹档。平价配对失效、边界外插或三阶矩数值不稳定不予强行出值。
 
-原研究验证范围为沪深两市 9 个 ETF 期权标的和 IO、HO、MO 三种股指期权。此仓库只含离线算法、合成样例和单元测试，不含生产数据、公司行情连接、历史收益和交易代码。使用上交所 iVX 定价思路，两个 Skew 属研究实现，不是交易所发布值，也不是盈利证明。
+原研究验证范围为沪深两市 9 个 ETF 期权标的和 IO、HO、MO 三种股指期权。公开内容包括离线算法、单元测试、合成测试样例和一张真实行情衍生展示图；不包含原始行情、分钟指标明细、公司行情连接、历史收益或交易代码。使用上交所 iVX 定价思路，两个 Skew 属研究实现，不是交易所发布值，也不是盈利证明。
 
 [输入输出与质量规则](docs/methodology.md) · [公开公式参考](docs/methodology.md#参考)
